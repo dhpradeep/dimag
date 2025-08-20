@@ -5,9 +5,11 @@ Dimag (दिमाग - meaning "brain" in Hindi) is a CLI tool that helps you 
 ## Features
 
 - 📝 Save your last terminal command with a message
-- 📋 List all saved commands  
+- 📋 List all saved commands (list/ls)
 - 🔍 Search through saved commands
 - 📊 View statistics about your command usage
+- 🔃 Use saved commands by ID
+- 🗑️ Remove commands from history
 - ✏️ Manually add commands with messages
 
 ## Installation
@@ -69,6 +71,8 @@ Message: beautiful git log with graph
 ### List all saved commands
 ```bash
 $ dimag list
+# or use the shorter alias
+$ dimag ls
 +------+------------------+--------------------------------+------------------------------+
 |   ID | Time             | Command                        | Message                      |
 +======+==================+================================+==============================+
@@ -122,6 +126,37 @@ Command: rsync -avz --progress source/ destination/
 Message: sync with progress
 ```
 
+### Use a saved command
+Retrieve and use a command by its ID:
+```bash
+# Print command for easy copy/paste (default)
+$ dimag use 3
+Command: git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+Message: beautiful git log with graph
+
+✓ Command ready (copy and paste):
+
+git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+
+# Execute the command directly
+$ dimag use 3 -e
+Command: git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+Message: beautiful git log with graph
+
+Executing command...
+[command output appears here]
+```
+
+### Remove a saved command
+Delete a command from your history by ID:
+```bash
+$ dimag rm 2
+✗ Command removed:
+  [2] docker-compose up -d - start all containers in background
+```
+
+Note: After removal, all remaining commands are reindexed to maintain sequential IDs.
+
 ## How it Works
 
 Dimag reads your shell history to capture the last command you executed. It stores all commands with their messages in a JSON file located at `~/.dimag/commands.json`.
@@ -163,9 +198,39 @@ This will create binaries for:
 - macOS (amd64, arm64)  
 - Windows (amd64)
 
+## Uninstallation
+
+If you want to completely remove dimag from your system:
+
+### Remove the binary
+```bash
+# Remove the dimag binary
+sudo rm /usr/local/bin/dimag
+```
+
+### Remove saved data (optional)
+```bash
+# Remove all saved commands and configuration
+rm -rf ~/.dimag
+```
+
+### Complete uninstallation in one command
+```bash
+# Remove both binary and data
+sudo rm /usr/local/bin/dimag && rm -rf ~/.dimag
+```
+
+That's it! Dimag is completely removed from your system.
+
 ## Contributing
 
 Feel free to open issues or submit pull requests!
+
+For maintainers and contributors, see [GIT.md](GIT.md) for:
+- Complete Git workflow
+- How to create releases and tags
+- Version management
+- Commit conventions
 
 ## License
 
