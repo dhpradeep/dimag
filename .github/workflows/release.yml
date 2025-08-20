@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+
+      - name: Get dependencies
+        run: go mod download
+
+      - name: Get version
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Build releases
+        run: |
+          VERSION=${{ steps.get_version.outputs.VERSION }}
+          mkdir -p dist
+          
+          # Build for different platforms
+          # Linux AMD64
+          GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.Version=${VERSION}" -o dimag main.go
+          tar -czf dist/dimag-${VERSION#v}-linux-amd64.tar.gz dimag
+          rm dimag
+          
+          # Linux ARM64
+          GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.Version=${VERSION}" -o dimag main.go
+          tar -czf dist/dimag-${VERSION#v}-linux-arm64.tar.gz dimag
+          rm dimag
+          
+          # macOS AMD64
+          GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w -X main.Version=${VERSION}" -o dimag main.go
+          tar -czf dist/dimag-${VERSION#v}-darwin-amd64.tar.gz dimag
+          rm dimag
+          
+          # macOS ARM64
+          GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.Version=${VERSION}" -o dimag main.go
+          tar -czf dist/dimag-${VERSION#v}-darwin-arm64.tar.gz dimag
+          rm dimag
+          
+          # Windows AMD64
+          GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -X main.Version=${VERSION}" -o dimag.exe main.go
+          zip dist/dimag-${VERSION#v}-windows-amd64.zip dimag.exe
+          rm dimag.exe
+          
+          # Generate checksums
+          cd dist
+          sha256sum *.tar.gz *.zip > checksums.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/checksums.txt
+          draft: false
+          prerelease: false
+          generate_release_notes: true
